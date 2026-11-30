@@ -40,7 +40,14 @@ CONTENTFUL_ACCESS_TOKEN=your-delivery-token
 
 ## Deploying
 
-`npm run build` writes the whole site to `out/`, including `ContactEnquiry.php`, PHPMailer and `.htaccess` from `public/`. Upload the contents of `out/` to the site's folder on the web server.
+`npm run build` writes the whole site to `out/`, including `ContactEnquiry.php`, PHPMailer and `.htaccess` from `public/`. `scripts/deploy.sh <ssh-key>` uploads it to the site's folder on IONOS, with the HTML pages last.
+
+The **Deploy** workflow in GitHub Actions does both:
+
+- **Run workflow** on the Actions tab deploys straight away, for example after an edit in Contentful.
+- Every morning at 06:00 UTC it checks Contentful and deploys only if something was published since the last deploy (`scripts/content-hash.sh`).
+
+It needs three repository secrets: `CONTENTFUL_SPACE_ID`, `CONTENTFUL_ACCESS_TOKEN` and `IONOS_SSH_KEY`, the private half of an SSH key that's only used for this deploy.
 
 The contact form reads its SMTP login from `_private/mail.php` at the top of the hosting space, two folders above the site. It's outside Git and blocked from the web. It returns a PHP array with `host`, `port`, `username`, `password` and `from_email`.
 

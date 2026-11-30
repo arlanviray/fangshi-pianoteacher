@@ -1,0 +1,76 @@
+name: Deploy
+
+# Builds the site with the latest Contentful content and uploads it to IONOS.
+# - "Run workflow" on GitHub deploys straight away.
+# - Every morning it checks Contentful and deploys only if something was published.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *" # 06:00 UTC
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CONTENTFUL_SPACE_ID: ${{ secrets.CONTENTFUL_SPACE_ID }}
+      CONTENTFUL_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_ACCESS_TOKEN }}
+      SFTP: sftp -q -b - -o BatchMode=yes -o IdentitiesOnly=yes -i deploy_key u117099941@access1013273729.webspace-data.io
+      # where the daily check keeps the fingerprint of the last deployed content,
+      # next to the site folder rather than in it
+      HASH_FILE: /_lifangviray/fangshi-content-hash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up the IONOS key
+        env:
+          IONOS_SSH_KEY: ${{ secrets.IONOS_SSH_KEY }}
+        run: |
+          printf '%s\n' "$IONOS_SSH_KEY" > deploy_key
+          chmod 600 deploy_key
+          mkdir -p ~/.ssh
+          echo "access1013273729.webspace-data.io ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINbBMvvDjN4IP04VAZlDH42A+HL25ifeIK9CorAvaMA/" >> ~/.ssh/known_hosts
+
+      - name: Check Contentful for changes
+        id: check
+        run: |
+          hash=$(scripts/content-hash.sh)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "get $HASH_FILE last-hash" | $SFTP > /dev/null 2>&1 || true
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$hash" = "$(cat last-hash 2>/dev/null)" ]; then
+            echo "No Contentful changes since the last deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.deploy == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.check.outputs.deploy == 'true'
+        run: npm ci
+      - if: steps.check.outputs.deploy == 'true'
+        run: npm run build
+
+      - name: Upload to IONOS
+        if: steps.check.outputs.deploy == 'true'
+        run: scripts/deploy.sh deploy_key
+
+      - name: Check the live site
+        if: steps.check.outputs.deploy == 'true'
+        run: |
+          for page in / /about /contact; do
+            curl -fsS -o /dev/null "http://www.fangshi.co.uk$page"
+          done
+
+      - name: Remember what was deployed
+        if: steps.check.outputs.deploy == 'true'
+        run: |
+          echo "${{ steps.check.outputs.hash }}" > hash
+          echo "put hash $HASH_FILE" | $SFTP
+
+      - if: always()
+        run: rm -f deploy_key
