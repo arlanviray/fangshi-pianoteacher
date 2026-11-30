@@ -1,12 +1,11 @@
-import { fetchData } from "../helpers/FetchData"
 import PageTitle from "../components/PageTitle"
+import { fetchEntries, queries } from "../helpers/contentful"
+import type { ContactFields } from "../helpers/types"
 import DataContact from "./DataContact"
 import FormContact from "./FormContact"
 
-const queryParam = "content_type=contact&sys.id=7LQb1Ost5p8iyXyJFoK6km"
-
 export default async function Contact() {
-  const data = await fetchData(queryParam)
+  const data = await fetchEntries<ContactFields>(queries.contact)
 
   return (
     <>
@@ -14,7 +13,7 @@ export default async function Contact() {
 
       <section>
         <div className="content">
-          <DataContact initialData={data} queryParam={queryParam} />
+          <DataContact initialData={data} />
           <div className="mx-auto max-w-lg pt-8">
             <FormContact />
           </div>

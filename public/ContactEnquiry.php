@@ -10,56 +10,79 @@
     require "vendor/phpmailer/src/SMTP.php";
     require "vendor/Autoloader.php";
 
-    $rest_json = file_get_contents("php://input");
-    $_POST     = json_decode($rest_json, true);
-    $name      = $_POST["name"];
-	$email     = $_POST["email"];
-	$message   = $_POST["message"];
-    $debug     = false;
+    header("Content-Type: application/json; charset=UTF-8");
 
-    if (empty($name) && empty($email) && empty($message)) die();
+    // The contact page shows "message" as HTML, so it must never contain anything the visitor typed.
+    // Every reply is HTTP 200 so the page always shows it.
+    function respond($sent, $message) {
+        echo json_encode(["sent" => $sent, "message" => $message]);
+        exit;
+    }
+
+    // Only accept POST requests
+    if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+        http_response_code(405);
+        respond(false, "Method not allowed.");
+    }
+
+    // The SMTP login is shared with creativewiz.uk and kept in /_private/mail.php at the top of the
+    // hosting space, outside Git and blocked from the web. This site lives in
+    // /_lifangviray/fangshi-onlinemandarin, two folders below it.
+    $configFile = __DIR__ . "/../../_private/mail.php";
+    if (!is_readable($configFile)) {
+        error_log("ContactEnquiry: missing mail config at " . $configFile);
+        respond(false, "Something went wrong!<br>Please try again later.");
+    }
+    $config = require $configFile;
+
+    $input   = json_decode(file_get_contents("php://input"), true);
+    $name    = trim((string) ($input["name"] ?? ""));
+    $email   = trim((string) ($input["email"] ?? ""));
+    $message = trim((string) ($input["message"] ?? ""));
+
+    // Server-side validation (the browser checks can be bypassed)
+    if ($name === "" || $email === "" || $message === "") {
+        respond(false, "Please fill in your name, email address and message.");
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        respond(false, "Please enter a valid email address.");
+    }
+    if (mb_strlen($name) > 100 || mb_strlen($email) > 254 || mb_strlen($message) > 5000) {
+        respond(false, "Your message is too long.");
+    }
+
+    // Escape everything that goes into the HTML email
+    $safeName    = htmlspecialchars($name, ENT_QUOTES, "UTF-8");
+    $safeEmail   = htmlspecialchars($email, ENT_QUOTES, "UTF-8");
+    $safeMessage = nl2br(htmlspecialchars($message, ENT_QUOTES, "UTF-8"));
 
     try {
-        // Create instance of PHPMailer class
-        $mail = new PHPMailer($debug);
-        if ($debug) {
-            // issue a detailed log
-            $mail->SMTPDebug = SMTP::DEBUG_SERVER; 
-        }
+        $mail = new PHPMailer(true);
 
         // Authentication with SMTP
-        $mail-> isSMTP();
+        $mail->isSMTP();
         $mail->SMTPAuth = true;
-        
-        // Login
-        $mail->Host = "smtp.ionos.co.uk";
-        $mail->Port = 587;
-        $mail->Username = "contact@creativewiz.uk";
-        $mail->Password = "Cw1z-avionosemail!";
+        $mail->Host = $config["host"];
+        $mail->Port = $config["port"];
+        $mail->Username = $config["username"];
+        $mail->Password = $config["password"];
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->setFrom("contact@creativewiz.uk", "FangShi");
+
+        $mail->setFrom($config["from_email"], "FangShi");
         $mail->addAddress("arlan.viray@gmail.com", "Arlan Viray");
         $mail->addAddress("lifangviray@gmail.com", "Lifang Viray");
-        // $mail->addReplyTo("contact@creativewiz.uk", "FangShi Information");
+        $mail->addReplyTo($email, $name);
         $mail->CharSet = "UTF-8";
         $mail->Encoding = "base64";
         $mail->isHTML(true);
         $mail->Subject = "Contact Enquiry";
-        $mail->Body = "<b>Name:</b> ". $name ."<br><b>Email:</b> ". $email ."<br><b>Message:</b><br>". nl2br($message);
-        // $mail->AltBody = "The text as a simple text element";
+        $mail->Body = "<b>Name:</b> " . $safeName . "<br><b>Email:</b> " . $safeEmail . "<br><b>Message:</b><br>" . $safeMessage;
+        $mail->AltBody = "Name: " . $name . "\nEmail: " . $email . "\nMessage:\n" . $message;
         $mail->send();
-        
-        echo json_encode([
-            "sent" => true, 
-            "message" => "Thank you [". $name ."] for contacting me!<br>I'll get back to you very soon."
-        ]);
+
+        respond(true, "Thank you for contacting me!<br>I'll get back to you very soon.");
 
     } catch (Exception $e) {
-        // echo "Message could not be sent. Mailer Error: ".$e->getMessage();
-        echo json_encode([
-            "sent" => false, 
-            "message" => "Something went wrong!<br>Please try again later."
-        ]);
+        error_log("ContactEnquiry: " . $mail->ErrorInfo);
+        respond(false, "Something went wrong!<br>Please try again later.");
     }
-
-?> 

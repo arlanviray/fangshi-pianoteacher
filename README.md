@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# FangShi – piano teacher website
 
-## Getting Started
+[![CI](https://github.com/arlanviray/fangshi-pianoteacher/actions/workflows/ci.yml/badge.svg)](https://github.com/arlanviray/fangshi-pianoteacher/actions/workflows/ci.yml)
 
-First, run the development server:
+The website for FangShi, a piano teacher: [fangshi.co.uk](http://www.fangshi.co.uk).
+
+Built with Next.js as a static site. The text, images and testimonials come from Contentful. Each page is built with its content already in the HTML, and the browser then refreshes it from Contentful, so edits there show up without a redeploy.
+
+## Features
+
+- Home page with lesson approaches and a testimonial slider (Swiper)
+- About and Contact pages, with content edited in Contentful
+- Contact form that emails enquiries through a small PHP script (PHPMailer)
+- Mobile menu, and page titles and descriptions from Contentful
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The site needs the Contentful space ID and a read-only Delivery API token in `.env.local`, which Git ignores:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+CONTENTFUL_SPACE_ID=your-space-id
+CONTENTFUL_ACCESS_TOKEN=your-delivery-token
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Scripts
 
-## Learn More
+| Command             | What it does                                       |
+| ------------------- | -------------------------------------------------- |
+| `npm run dev`       | Starts the dev server                              |
+| `npm run build`     | Builds the static site into `out/`                 |
+| `npm test`          | Runs the Vitest tests                              |
+| `npm run lint`      | Lints with Next.js's ESLint config                 |
+| `npm run typecheck` | Type-checks with TypeScript                        |
+| `npm run format`    | Formats with Prettier (and sorts Tailwind classes) |
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`npm run build` writes the whole site to `out/`, including `ContactEnquiry.php`, PHPMailer and `.htaccess` from `public/`. Upload the contents of `out/` to the site's folder on the web server.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+The contact form reads its SMTP login from `_private/mail.php` at the top of the hosting space, two folders above the site. It's outside Git and blocked from the web. It returns a PHP array with `host`, `port`, `username`, `password` and `from_email`.
 
-## Deploy on Vercel
+## Project layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `app/`: pages (Home, About, Contact), layout, header and footer
+- `app/helpers/contentful.ts`: Contentful queries and the build-time fetch
+- `app/helpers/useEntries.ts`: refreshes content in the browser
+- `app/helpers/contactForm.ts`: contact form checks
+- `public/`: images, the contact form script, PHPMailer and `.htaccess`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 3, Sass, Swiper and Contentful.

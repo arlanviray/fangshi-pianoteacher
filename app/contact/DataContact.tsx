@@ -1,16 +1,19 @@
 "use client"
 
 import MetaData from "../components/MetaData"
-import { fetchDataSWR } from "../helpers/FetchDataSWR"
+import type { Entries } from "../helpers/contentful"
+import { queries } from "../helpers/contentful"
+import type { ContactFields } from "../helpers/types"
+import { useEntries } from "../helpers/useEntries"
 
-export default function DataContact({ queryParam, initialData }) {
-  // const data = fetchDataSWR(queryParam, initialData)
-  // const dataItem = data.data.items[0].fields
+type Props = { initialData: Entries<ContactFields> }
 
-  const { data, error, isLoading } = fetchDataSWR(queryParam)
-  if (!data) return
+export default function DataContact({ initialData }: Props) {
+  const data = useEntries(queries.contact, initialData)
+  const entry = data?.items[0]
+  if (!entry) return null
 
-  const { metaTitle, metaDescription, header, subCopy } = data.items[0].fields
+  const { metaTitle, metaDescription, header, subCopy } = entry.fields
 
   return (
     <>

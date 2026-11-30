@@ -1,30 +1,31 @@
-/* eslint-disable @next/next/no-img-element */
 "use client"
 
-import MetaData from "../components/MetaData"
-import { fetchDataSWR } from "../helpers/FetchDataSWR"
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
+import MetaData from "../components/MetaData"
+import type { Entries } from "../helpers/contentful"
+import { queries } from "../helpers/contentful"
+import type { AboutFields } from "../helpers/types"
+import { useEntries } from "../helpers/useEntries"
 
-export default function DataAbout({ queryParam, initialData }) {
-  // const data = fetchDataSWR(queryParam, initialData)
-  // const dataItem = data.data.items[0].fields
+type Props = { initialData: Entries<AboutFields> }
 
-  const { data, error, isLoading } = fetchDataSWR(queryParam)
-  if (!data) return
+export default function DataAbout({ initialData }: Props) {
+  const data = useEntries(queries.about, initialData)
+  const entry = data?.items[0]
+  if (!entry) return null
 
-  const { metaTitle, metaDescription, header, description } =
-    data.items[0].fields
+  const { metaTitle, metaDescription, header, description } = entry.fields
+  const image = data.includes?.Asset?.[0]?.fields.file.url
 
   return (
     <>
       <MetaData title={metaTitle} description={metaDescription} />
 
       <div className="max-md:-mx-5 max-md:flex max-md:justify-center md:col-span-4">
-        <img
-          src={data.includes.Asset[0].fields.file.url}
-          alt="FangShi about"
-          className="w-full"
-        />
+        {image && (
+          // eslint-disable-next-line @next/next/no-img-element -- static export can't optimise remote images
+          <img src={image} alt="FangShi about" className="w-full" />
+        )}
       </div>
       <div className="md:col-span-8">
         <h3 className="text-4xl font-bold">{header}</h3>

@@ -1,14 +1,18 @@
 "use client"
 
-import { fetchDataSWR } from "../helpers/FetchDataSWR"
+import type { Entries } from "../helpers/contentful"
+import { queries } from "../helpers/contentful"
+import type { SectionNameFields } from "../helpers/types"
+import { useEntries } from "../helpers/useEntries"
 
-export default function SectionName({ entryId }) {
-  const { data, error, isLoading } = fetchDataSWR(
-    `content_type=homeSectionName&sys.id=${entryId}`,
-  )
-  if (!data) return
+type Props = { entryId: string; initialData: Entries<SectionNameFields> }
 
-  const { name, subCopy } = data.items[0].fields
+export default function SectionName({ entryId, initialData }: Props) {
+  const data = useEntries(queries.sectionName(entryId), initialData)
+  const entry = data?.items[0]
+  if (!entry) return null
+
+  const { name, subCopy } = entry.fields
 
   return (
     <div className="mb-8 text-center">
