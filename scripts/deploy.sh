@@ -6,7 +6,8 @@
 # Usage: scripts/deploy.sh <ssh-key-file>
 set -euo pipefail
 
-key=$1
+# full path, since the upload runs from inside out/
+key="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 host=u117099941@access1013273729.webspace-data.io
 root=/_lifangviray/fangshi-onlinemandarin
 
