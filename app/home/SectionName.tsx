@@ -1,15 +1,10 @@
-"use client"
-
 import type { Entries } from "../helpers/contentful"
-import { queries } from "../helpers/contentful"
 import type { SectionNameFields } from "../helpers/types"
-import { useEntries } from "../helpers/useEntries"
 
-type Props = { entryId: string; initialData: Entries<SectionNameFields> }
+type Props = { data: Entries<SectionNameFields> }
 
-export default function SectionName({ entryId, initialData }: Props) {
-  const data = useEntries(queries.sectionName(entryId), initialData)
-  const entry = data?.items[0]
+export default function SectionName({ data }: Props) {
+  const entry = data.items[0]
   if (!entry) return null
 
   const { name, subCopy } = entry.fields

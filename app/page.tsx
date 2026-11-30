@@ -32,28 +32,22 @@ export default async function Home() {
   return (
     <>
       <section className="relative">
-        <DataHeadings
-          initialData={headings}
-          fontPacifico={pacifico.className}
-        />
+        <DataHeadings data={headings} fontPacifico={pacifico.className} />
       </section>
 
       <section className="bg-tertiary">
         <div className="content">
-          <SectionName entryId={approachSectionId} initialData={approachName} />
-          <DataApproaches initialData={approaches} />
+          <SectionName data={approachName} />
+          <DataApproaches data={approaches} />
         </div>
       </section>
 
       <section>
         <div className="content">
-          <SectionName
-            entryId={testimonialSectionId}
-            initialData={testimonialName}
-          />
+          <SectionName data={testimonialName} />
           <div className="relative">
             <DataTestimonials
-              initialData={testimonials}
+              data={testimonials}
               fontPacifico={pacifico.className}
             />
           </div>

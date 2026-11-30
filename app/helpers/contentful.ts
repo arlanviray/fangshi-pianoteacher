@@ -1,6 +1,6 @@
-// Content comes from the Contentful Delivery API (read-only). Pages fetch it at build
-// time so it's in the static HTML, then useEntries refreshes it in the browser, so
-// edits in Contentful show up without a redeploy.
+// Content comes from the Contentful Delivery API (read-only). Pages fetch it only at
+// build time, so it's in the static HTML and the keys never reach the browser.
+// Edits in Contentful show up after the next build and deploy.
 
 export type Entry<Fields> = { sys: { id: string }; fields: Fields }
 

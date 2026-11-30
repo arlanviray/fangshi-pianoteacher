@@ -1,16 +1,9 @@
-"use client"
-
 import type { Entries } from "../helpers/contentful"
-import { queries } from "../helpers/contentful"
 import type { ApproachFields } from "../helpers/types"
-import { useEntries } from "../helpers/useEntries"
 
-type Props = { initialData: Entries<ApproachFields> }
+type Props = { data: Entries<ApproachFields> }
 
-export default function DataApproaches({ initialData }: Props) {
-  const data = useEntries(queries.approaches, initialData)
-  if (!data) return null
-
+export default function DataApproaches({ data }: Props) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {data.items.map((item) => (

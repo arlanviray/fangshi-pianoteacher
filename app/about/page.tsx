@@ -13,7 +13,7 @@ export default async function About() {
       <section>
         <div className="content max-md:!pt-0">
           <div className="grid gap-8 md:grid-cols-12">
-            <DataAbout initialData={data} />
+            <DataAbout data={data} />
           </div>
         </div>
       </section>

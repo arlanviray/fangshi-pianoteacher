@@ -13,7 +13,7 @@ export default async function Contact() {
 
       <section>
         <div className="content">
-          <DataContact initialData={data} />
+          <DataContact data={data} />
           <div className="mx-auto max-w-lg pt-8">
             <FormContact />
           </div>

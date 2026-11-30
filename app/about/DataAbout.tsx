@@ -1,17 +1,12 @@
-"use client"
-
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 import MetaData from "../components/MetaData"
 import type { Entries } from "../helpers/contentful"
-import { queries } from "../helpers/contentful"
 import type { AboutFields } from "../helpers/types"
-import { useEntries } from "../helpers/useEntries"
 
-type Props = { initialData: Entries<AboutFields> }
+type Props = { data: Entries<AboutFields> }
 
-export default function DataAbout({ initialData }: Props) {
-  const data = useEntries(queries.about, initialData)
-  const entry = data?.items[0]
+export default function DataAbout({ data }: Props) {
+  const entry = data.items[0]
   if (!entry) return null
 
   const { metaTitle, metaDescription, header, description } = entry.fields
