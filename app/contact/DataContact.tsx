@@ -1,16 +1,11 @@
-"use client"
-
 import MetaData from "../components/MetaData"
 import type { Entries } from "../helpers/contentful"
-import { queries } from "../helpers/contentful"
 import type { ContactFields } from "../helpers/types"
-import { useEntries } from "../helpers/useEntries"
 
-type Props = { initialData: Entries<ContactFields> }
+type Props = { data: Entries<ContactFields> }
 
-export default function DataContact({ initialData }: Props) {
-  const data = useEntries(queries.contact, initialData)
-  const entry = data?.items[0]
+export default function DataContact({ data }: Props) {
+  const entry = data.items[0]
   if (!entry) return null
 
   const { metaTitle, metaDescription, header, subCopy } = entry.fields

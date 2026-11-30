@@ -1,16 +1,11 @@
-"use client"
-
 import MetaData from "../components/MetaData"
 import type { Entries } from "../helpers/contentful"
-import { queries } from "../helpers/contentful"
 import type { HeadingsFields } from "../helpers/types"
-import { useEntries } from "../helpers/useEntries"
 
-type Props = { initialData: Entries<HeadingsFields>; fontPacifico: string }
+type Props = { data: Entries<HeadingsFields>; fontPacifico: string }
 
-export default function DataHeadings({ initialData, fontPacifico }: Props) {
-  const data = useEntries(queries.headings, initialData)
-  const entry = data?.items[0]
+export default function DataHeadings({ data, fontPacifico }: Props) {
+  const entry = data.items[0]
   if (!entry) return null
 
   const {

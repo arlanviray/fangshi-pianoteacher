@@ -6,16 +6,11 @@ import { Pagination } from "swiper/modules"
 import "swiper/css"
 import "swiper/css/pagination"
 import type { Entries } from "../helpers/contentful"
-import { queries } from "../helpers/contentful"
 import type { TestimonialFields } from "../helpers/types"
-import { useEntries } from "../helpers/useEntries"
 
-type Props = { initialData: Entries<TestimonialFields>; fontPacifico: string }
+type Props = { data: Entries<TestimonialFields>; fontPacifico: string }
 
-export default function DataTestimonials({ initialData, fontPacifico }: Props) {
-  const data = useEntries(queries.testimonials, initialData)
-  if (!data) return null
-
+export default function DataTestimonials({ data, fontPacifico }: Props) {
   return (
     <Swiper
       modules={[Pagination]}

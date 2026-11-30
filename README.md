@@ -4,7 +4,7 @@
 
 The website for FangShi, a piano teacher: [fangshi.co.uk](http://www.fangshi.co.uk).
 
-Built with Next.js as a static site. The text, images and testimonials come from Contentful. Each page is built with its content already in the HTML, and the browser then refreshes it from Contentful, so edits there show up without a redeploy.
+Built with Next.js as a static site. The text, images and testimonials come from Contentful. Each page is built with its content already in the HTML, so search engines see all of it. Contentful is only read during the build, so edits there go live after the next build and deploy.
 
 ## Features
 
@@ -48,7 +48,6 @@ The contact form reads its SMTP login from `_private/mail.php` at the top of the
 
 - `app/`: pages (Home, About, Contact), layout, header and footer
 - `app/helpers/contentful.ts`: Contentful queries and the build-time fetch
-- `app/helpers/useEntries.ts`: refreshes content in the browser
 - `app/helpers/contactForm.ts`: contact form checks
 - `public/`: images, the contact form script, PHPMailer and `.htaccess`
 
