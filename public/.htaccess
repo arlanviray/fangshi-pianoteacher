@@ -1,6 +1,11 @@
 RewriteEngine On
 RewriteBase /
 
+# Next.js 16 also writes about/ and contact/ folders (data for client-side
+# navigation) next to about.html and contact.html. Without this, Apache
+# redirects /about to /about/ and returns 403 before the .html rule below runs.
+DirectorySlash Off
+
 #Prevent viewing of .htaccess
 <Files .htaccess>
 	Order Allow,Deny
@@ -36,6 +41,12 @@ RewriteRule ^(.*)$ http://%{HTTP_HOST}/$1 [L,R=301]
 # Add WWW to any URLs that do not have them
 RewriteCond %{HTTP_HOST} !^www\.
 RewriteRule ^(.*)$ http://www.%{HTTP_HOST}/$1 [R=301,L]
+
+# Send /about/ to /about (the about/ folder only holds navigation data)
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME} ^(.+?)/?$
+RewriteCond %1.html -f
+RewriteRule ^(.+)/$ /$1 [R=301,L]
 
 # Remove the .html extension from a html file
 RewriteCond %{REQUEST_FILENAME} !-f
