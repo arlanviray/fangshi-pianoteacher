@@ -1,12 +1,10 @@
-/* eslint-disable @next/next/no-img-element */
-import { fetchData } from "../helpers/FetchData"
 import PageTitle from "../components/PageTitle"
+import { fetchEntries, queries } from "../helpers/contentful"
+import type { AboutFields } from "../helpers/types"
 import DataAbout from "./DataAbout"
 
-const queryParam = "content_type=about&sys.id=5gqeuG7ZitiSN7RjWIWrQW"
-
 export default async function About() {
-  const data = await fetchData(queryParam)
+  const data = await fetchEntries<AboutFields>(queries.about)
 
   return (
     <>
@@ -15,7 +13,7 @@ export default async function About() {
       <section>
         <div className="content max-md:!pt-0">
           <div className="grid gap-8 md:grid-cols-12">
-            <DataAbout initialData={data} queryParam={queryParam} />
+            <DataAbout initialData={data} />
           </div>
         </div>
       </section>

@@ -1,33 +1,26 @@
 "use client"
 
-import { fetchDataSWR } from "../helpers/FetchDataSWR"
+import type { Entries } from "../helpers/contentful"
+import { queries } from "../helpers/contentful"
+import type { ApproachFields } from "../helpers/types"
+import { useEntries } from "../helpers/useEntries"
 
-type Props = {
-  queryParam: string
-  initialData?: any
-}
+type Props = { initialData: Entries<ApproachFields> }
 
-export default function DataApproaches({ queryParam, initialData }: Props) {
-  // const data = fetchDataSWR(queryParam, initialData)
-  // const dataItems = data.data.items
-
-  const { data, error, isLoading } = fetchDataSWR(queryParam)
-  if (!data) return
-
-  const dataItems = data.items
+export default function DataApproaches({ initialData }: Props) {
+  const data = useEntries(queries.approaches, initialData)
+  if (!data) return null
 
   return (
-    <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {dataItems.map((item: any) => (
-          <div key={item.sys.id} className="bg-white p-4">
-            <p className="mb-2 font-semibold uppercase text-primary">
-              {item.fields.title}
-            </p>
-            <div>{item.fields.info}</div>
-          </div>
-        ))}
-      </div>
-    </>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {data.items.map((item) => (
+        <div key={item.sys.id} className="bg-white p-4">
+          <p className="mb-2 font-semibold uppercase text-primary">
+            {item.fields.title}
+          </p>
+          <div>{item.fields.info}</div>
+        </div>
+      ))}
+    </div>
   )
 }

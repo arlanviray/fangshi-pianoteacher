@@ -1,60 +1,49 @@
 "use client"
 
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link"
-import { useEffect, useState } from "react"
-// components
-import NavLinks from "../components/NavLinks"
+import { useCallback, useEffect, useState } from "react"
+import NavLinks, { type NavLink } from "../components/NavLinks"
+
+const navLinks: NavLink[] = [
+  { title: "Home", path: "/" },
+  { title: "About", path: "/about" },
+  { title: "Contact", path: "/contact" },
+]
 
 export default function Header() {
-  const [hamburgerMenu, sethamburgerMenu] = useState("")
-  const queryHTML =
-    typeof document !== "undefined" && document.querySelector("html")
-  const queryBody =
-    typeof document !== "undefined" && document.querySelector("body")
+  const [menuOpen, setMenuOpen] = useState(false)
 
-  const navLinks = [
-    { title: "Home", path: "/" },
-    { title: "About", path: "/about" },
-    { title: "Contact", path: "/contact" },
-  ]
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
 
-  const handleHamburgerMenu = () => {
-    if (hamburgerMenu.trim().length === 0) {
-      sethamburgerMenu("is-active")
-      queryHTML?.classList.add("no-scroll")
-      queryBody?.classList.add("nav-mobile-show")
-    } else {
-      resetMobileMenu()
-    }
-  }
-
-  const resetMobileMenu = () => {
-    if (queryBody?.classList.contains("nav-mobile-show")) {
-      sethamburgerMenu("")
-      queryHTML?.classList.remove("no-scroll")
-      queryBody?.classList.remove("nav-mobile-show")
-    }
-  }
-
-  // set for window resize
+  // the mobile menu is styled from classes on <html> and <body>
   useEffect(() => {
-    window.addEventListener("resize", () => {
-      window.innerWidth >= 640 && resetMobileMenu()
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    document.documentElement.classList.toggle("no-scroll", menuOpen)
+    document.body.classList.toggle("nav-mobile-show", menuOpen)
+  }, [menuOpen])
+
+  // close the mobile menu when the window gets wide enough for the desktop nav
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 640) closeMenu()
+    }
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [closeMenu])
 
   return (
     <>
-      <div className="nav-mobile fixed right-0 top-0 hidden h-full bg-primary p-5">
-        <NavLinks navLinks={navLinks} navEvent={resetMobileMenu} />
+      <div
+        id="nav-mobile"
+        className="nav-mobile fixed right-0 top-0 hidden h-full bg-primary p-5"
+      >
+        <NavLinks navLinks={navLinks} onNavigate={closeMenu} />
       </div>
 
       <header className="fixed z-50 h-18 w-full border-b-2 border-secondary bg-light px-4">
         <div className="flex h-full items-center justify-between">
           <div>
             <Link href="/">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export can't optimise images */}
               <img
                 src="/fangshi_logo.png"
                 alt="FangShi logo header"
@@ -64,14 +53,15 @@ export default function Header() {
           </div>
           <div className="flex items-center">
             <nav className="nav-desktop max-sm:hidden">
-              <NavLinks navLinks={navLinks} navEvent="" />
+              <NavLinks navLinks={navLinks} />
             </nav>
             <button
-              className={
-                "hamburger hamburger--collapse-r sm:hidden " + hamburgerMenu
-              }
+              className={`hamburger hamburger--collapse-r sm:hidden ${menuOpen ? "is-active" : ""}`}
               type="button"
-              onClick={handleHamburgerMenu}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="nav-mobile"
+              onClick={() => setMenuOpen((open) => !open)}
             >
               <span className="hamburger-box">
                 <span className="hamburger-inner"></span>

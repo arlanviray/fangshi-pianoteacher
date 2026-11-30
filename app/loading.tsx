@@ -4,7 +4,7 @@ export default function Loading() {
       <section>
         <div className="content text-center">
           <h3 className="text-2xl font-semibold text-primary">Loading...</h3>
-          <p>Hopefully not for to long :)</p>
+          <p>Hopefully not for too long :)</p>
         </div>
       </section>
     </>
